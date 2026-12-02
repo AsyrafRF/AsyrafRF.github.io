@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asyraf Rais Fadhil — Portfolio & Timeline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            accent: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Tree Timeline Connectors */
+    .tree-spine {
+      position: relative;
+    }
+    .tree-spine::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 23px;
+      width: 2px;
+      background: linear-gradient(180deg, #0ea5e9 0%, #8b5cf6 55%, rgba(139, 92, 246, 0.15) 100%);
+    }
+    @media (min-width: 768px) {
+      .tree-spine::before {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+
+    /* Reveal animation */
+    .reveal-node {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-node.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Subtle grid background */
+    .bg-grid {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+    .dark .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    }
+
+    /* Card hover glow */
+    .showcase-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .showcase-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-brand-500/20 selection:text-brand-500">
+
+  <!-- Top Progress Bar -->
+  <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-brand-400 via-accent-500 to-emerald-400 z-50 transition-all duration-75" style="width: 0%"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 font-bold tracking-tight text-lg group">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white flex items-center justify-center font-mono text-sm shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform">
+          ARF
+        </span>
+        <span class="hidden sm:inline">Asyraf<span class="text-brand-500">.dev</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#timeline" class="hover:text-brand-500 dark:hover:text-brand-400 transition-colors" data-i18n="navTimeline">Timeline Tree</a>
+        <a href="#showcase" class="hover:text-brand-500 dark:hover:text-brand-400 transition-colors" data-i18n="navShowcase">Project Showcase</a>
+        <a href="#ongoing" class="hover:text-brand-500 dark:hover:text-brand-400 transition-colors" data-i18n="navOngoing">Ongoing & Personal</a>
+        <a href="#contact" class="hover:text-brand-500 dark:hover:text-brand-400 transition-colors" data-i18n="navContact">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <!-- Language Switcher -->
+        <button id="lang-toggle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900 hover:border-brand-500 transition-colors cursor-pointer" title="Switch Language">
+          ID / EN
+        </button>
+
+        <!-- Theme Switcher -->
+        <button id="theme-toggle" type="button" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900 hover:border-brand-500 transition-colors cursor-pointer" aria-label="Toggle Theme">
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-grid border-b border-slate-200/70 dark:border-slate-800/70">
+    <div class="absolute -top-24 -left-24 w-80 h-80 bg-brand-500/15 rounded-full blur-3xl pointer-events-none animate-pulse-slow"></div>
+    <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-accent-500/15 rounded-full blur-3xl pointer-events-none animate-pulse-slow"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24 relative">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-8 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span data-i18n="heroBadge">TRPL · Politeknik Negeri Batam · 2023 – 2026+</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+            Asyraf Rais Fadhil
+          </h1>
+
+          <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed" data-i18n="heroDesc">
+            Dari perancangan <strong class="text-slate-900 dark:text-white">UI/UX</strong> &amp; <strong class="text-slate-900 dark:text-white">QA Engineering</strong> hingga <strong class="text-slate-900 dark:text-white">Fullstack / Backend</strong>, <strong class="text-slate-900 dark:text-white">IoT + AI Computer Vision</strong>, serta <strong class="text-slate-900 dark:text-white">DevOps &amp; Technical Architecture</strong> untuk produk yang telah digunakan secara nyata.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#timeline" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-accent-500 hover:opacity-95 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 transition-all flex items-center gap-2">
+              <span data-i18n="ctaTimeline">Jelajahi Tree Timeline</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a href="mailto:asrafrf@gmail.com" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand-500 font-medium text-sm transition-colors">
+              asrafrf@gmail.com
+            </a>
+            <a href="https://www.linkedin.com/in/asyraf-rais-fadhil/" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand-500 font-medium text-sm transition-colors">
+              LinkedIn ↗
+            </a>
+            <a href="https://s.id/asrafa" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand-500 font-medium text-sm transition-colors">
+              s.id/asrafa ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Telemetry Card -->
+        <div class="lg:col-span-4">
+          <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/85 backdrop-blur-md p-6 shadow-xl space-y-5 animate-float">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <span class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="statsTitle">Portfolio Snapshot</span>
+              <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">6 Projects</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-2xl font-extrabold text-brand-500">6</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-i18n="statProjects">Proyek Akademik &amp; Komersial</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-2xl font-extrabold text-accent-400">83+</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-i18n="statUsers">Pengguna Terdaftar (MoneyMate)</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-2xl font-extrabold text-emerald-500">7</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-i18n="statRoles">Peran Lintas Disiplin</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-2xl font-extrabold text-amber-500">2023–26</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-i18n="statSpan">Rentang Perkembangan</div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-mono flex items-center justify-between pt-1">
+              <span>Politeknik Negeri Batam</span>
+              <span>TRPL · Batch '23</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search Bar -->
+  <section class="sticky top-16 z-30 backdrop-blur-xl bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div id="filter-pills" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="relative w-full md:w-72 shrink-0">
+        <input id="search-input" type="text" placeholder="Cari stack, peran, atau proyek..." class="w-full pl-9 pr-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500 transition-colors" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tree Timeline Section -->
+  <section id="timeline" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+    <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+      <span class="font-mono text-xs uppercase tracking-widest text-brand-500 font-semibold" data-i18n="treeEyebrow">Chronological Evolution</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight" data-i18n="treeTitle">Model Tree Garis Timeline Proyek</h2>
+      <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base" data-i18n="treeSubtitle">
+        Setiap node terhubung pada garis pohon utama dari tahun 2023 hingga komersialisasi MoneyMate ID—klik kartu mana pun untuk melihat rincian arsitektur, peran, dan tautan portofolio.
+      </p>
+    </div>
+
+    <!-- Root Node -->
+    <div class="flex justify-center mb-2">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-mono font-semibold shadow-md">
+        <span>●</span>
+        <span data-i18n="treeRoot">ROOT · TRPL1-005 POLITEKNIK NEGERI BATAM (2023)</span>
+      </div>
+    </div>
+
+    <!-- Tree Spine Container -->
+    <div id="timeline-tree" class="tree-spine space-y-10 md:space-y-14 py-6">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+    <!-- Leaf / Ongoing Branch Node -->
+    <div class="flex justify-center mt-2">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-brand-500/60 bg-brand-500/5 text-brand-600 dark:text-brand-400 text-xs font-mono font-semibold">
+        <span>↳</span>
+        <span data-i18n="treeLeaf">BRANCH · ON GOING &amp; PERSONAL PORTFOLIO</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Informative Showcase Grid -->
+  <section id="showcase" class="py-16 md:py-24 bg-slate-100/70 dark:bg-slate-900/40 border-y border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div class="space-y-2">
+          <span class="font-mono text-xs uppercase tracking-widest text-accent-500 font-semibold" data-i18n="showcaseEyebrow">Detailed Breakdown</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight" data-i18n="showcaseTitle">Showcase Proyek Informatif</h2>
+        </div>
+        <p id="result-count" class="text-xs font-mono text-slate-500 dark:text-slate-400"></p>
+      </div>
+
+      <div id="showcase-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div id="empty-state" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 mt-6">
+        <p class="text-slate-500 dark:text-slate-400 font-medium" data-i18n="emptyMsg">Tidak ada proyek yang cocok dengan filter atau kata kunci tersebut.</p>
+        <button id="reset-filter-btn" type="button" class="mt-4 px-4 py-2 rounded-lg bg-brand-500 text-white text-xs font-semibold hover:bg-brand-600 transition-colors cursor-pointer" data-i18n="resetBtn">Reset Filter</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ongoing & Personal Portfolio Section -->
+  <section id="ongoing" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- On Going -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-mono text-xs uppercase tracking-wider text-brand-500 font-semibold">Status</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            On Going
+          </span>
+        </div>
+        <h3 class="text-2xl font-bold mb-2" data-i18n="ongoingTitle">Proyek Sedang Berjalan</h3>
+        <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed" data-i18n="ongoingDesc">
+          Pengembangan lanjutan pasca-MoneyMate ID, eksplorasi arsitektur sistem, serta peningkatan keandalan pipeline deployment dan layanan berbasis web maupun mobile.
+        </p>
+      </div>
+
+      <!-- Personal Portfolio (ID) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-mono text-xs uppercase tracking-wider text-accent-500 font-semibold">Personal Portofolio (ID)</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-500 animate-ping"></span>
+            Dalam Pengembangan
+          </span>
+        </div>
+        <h3 class="text-2xl font-bold mb-2" data-i18n="personalTitle">Personal Portofolio</h3>
+        <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed" data-i18n="personalDesc">
+          Sedang dalam pengembangan aktif. Sementara itu, seluruh dokumentasi proyek akademik dan komersial tersedia pada timeline dan tautan resmi masing-masing proyek.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer / Contact -->
+  <footer id="contact" class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-400">
+      <div>
+        <span class="font-semibold text-slate-900 dark:text-white">Asyraf Rais Fadhil</span> · <a href="mailto:asrafrf@gmail.com" class="hover:text-brand-500 underline underline-offset-4">asrafrf@gmail.com</a>
+      </div>
+      <div class="flex items-center gap-5 font-mono text-xs">
+        <a href="https://www.linkedin.com/in/asyraf-rais-fadhil/" target="_blank" rel="noopener noreferrer" class="hover:text-brand-500 transition-colors">LinkedIn</a>
+        <a href="https://s.id/asrafa" target="_blank" rel="noopener noreferrer" class="hover:text-brand-500 transition-colors">s.id/asrafa</a>
+        <a href="https://moneymate.id" target="_blank" rel="noopener noreferrer" class="hover:text-brand-500 transition-colors">moneymate.id</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div id="modal-panel" class="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div>
+          <span id="modal-period" class="font-mono text-xs text-brand-500 font-semibold"></span>
+          <h3 id="modal-title" class="text-xl font-bold mt-0.5"></h3>
+        </div>
+        <button id="close-modal" type="button" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label="Close Modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="modal-footer" class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex items-center justify-between gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROJECTS = [
+      {
+        id: 'lapormas',
+        year: '2023',
+        periodLabel: { id: '2023', en: '2023' },
+        title: 'LaporMas! 0.1',
+        role: { id: 'UI/UX Designer', en: 'UI/UX Designer' },
+        categories: ['uiux'],
+        team: { id: 'Tim 6 Orang · TRPL1-005, Politeknik Negeri Batam', en: 'Six-Member Team · TRPL1-005, Politeknik Negeri Batam' },
+        methodology: { id: 'Web Community Reporting Service', en: 'Web Community Reporting Service' },
+        badgeColor: 'from-pink-500 to-rose-500',
+        summary: {
+          id: 'Website pelayanan laporan masyarakat untuk komplek perumahan agar warga dapat mengirim laporan kejadian/permasalahan lingkungan dan memantau tindak lanjutnya.',
+          en: 'Web-based community reporting service for residential neighborhoods helping residents submit incident/neighborhood reports and track follow-ups.'
+        },
+        responsibilities: {
+          id: [
+            'Merancang pengalaman pengguna (UX) dan antarmuka pengguna (UI) platform pelaporan warga.',
+            'Menyusun alur penggunaan serta kebutuhan antarmuka untuk 4 peran: Masyarakat, Petugas Keamanan, Admin, dan Ketua RT.',
+            'Merancang alur akses akun, pengiriman laporan, verifikasi laporan, pembaruan penanganan, notifikasi, dan rekapitulasi laporan.'
+          ],
+          en: [
+            'Designed user experience (UX) and user interface (UI) for the community reporting platform.',
+            'Shaped user flows and interface needs across four roles: Residents, Security Officers, Administrators, and Neighborhood Head (Ketua RT).',
+            'Covered account access, report submission, report verification, handling updates, notifications, and report recapitalization.'
+          ]
+        },
+        stack: ['UI/UX Design', 'User Flows', '4-Role System', 'Web Reporting'],
+        link: null
+      },
+      {
+        id: 'pcm-web',
+        year: '2023–2024',
+        periodLabel: { id: '2023–2024 · 1 Semester', en: '2023–2024 · 1 Semester' },
+        title: 'Website Official PCM Batam Kota (CMS)',
+        role: { id: 'QA Engineer (Product QA & Software Test Engineer)', en: 'QA Engineer (Product QA & Software Test Engineer)' },
+        categories: ['qa'],
+        team: { id: 'Anggota Tim (6 Orang)', en: 'Team Member (6 Members)' },
+        methodology: { id: '1 Semester · CMS Web', en: '1 Academic Semester · CMS Web' },
+        badgeColor: 'from-amber-500 to-orange-500',
+        summary: {
+          id: 'Evaluasi kualitas komprehensif pada pengembangan website resmi Pimpinan Cabang Muhammadiyah (PCM) Batam Kota berbasis Content Management System.',
+          en: 'Quality assurance and testing for the official Content Management System website of Pimpinan Cabang Muhammadiyah (PCM) Batam Kota.'
+        },
+        responsibilities: {
+          id: [
+            'Menyusun test plan dan test case yang komprehensif.',
+            'Melaksanakan functional testing serta menemukan dan melaporkan bug.',
+            'Memverifikasi perbaikan bug dan memastikan software memenuhi standar kualitas sebelum rilis.'
+          ],
+          en: [
+            'Created comprehensive test plans and test cases.',
+            'Performed functional testing, identified defects, and reported software bugs.',
+            'Verified bug fixes and ensured quality standards were met prior to release.'
+          ]
+        },
+        stack: ['Laravel', 'MySQL', 'Test Plan & Test Case', 'Functional Testing', 'Bug Verification'],
+        link: 'https://polibatam.id/pcm-web'
+      },
+      {
+        id: 'si-pcm-batam',
+        year: '2024',
+        periodLabel: { id: '2024 · 1 Semester', en: '2024 · 1 Semester' },
+        title: 'SI PCM Batam',
+        role: { id: 'Team Leader & Frontend Developer', en: 'Team Leader & Frontend Developer' },
+        categories: ['leader', 'mobile-fullstack'],
+        team: { id: 'Ketua Tim (5 Orang)', en: 'Team Leader (5 Members)' },
+        methodology: { id: '1 Semester · Mobile CMS + RESTful API', en: '1 Academic Semester · Mobile CMS + RESTful API' },
+        badgeColor: 'from-cyan-500 to-blue-600',
+        summary: {
+          id: 'Aplikasi mobile Content Management System untuk mendukung pengelolaan informasi organisasi di lingkungan Persyarikatan Muhammadiyah Kota Batam.',
+          en: 'Mobile-based Content Management System supporting organizational information management within Muhammadiyah Batam City.'
+        },
+        responsibilities: {
+          id: [
+            'Memimpin tim beranggotakan 5 orang selama satu semester pengembangan.',
+            'Mengembangkan antarmuka mobile menggunakan Flutter.',
+            'Berkontribusi membangun endpoint RESTful API Laravel & MySQL untuk integrasi frontend Flutter.'
+          ],
+          en: [
+            'Led a five-member team across a full academic semester.',
+            'Developed the Flutter mobile frontend application.',
+            'Contributed to building Laravel API endpoints integrated with MySQL for mobile communication.'
+          ]
+        },
+        stack: ['Flutter', 'Laravel', 'MySQL', 'RESTful API', 'Team Leadership'],
+        link: 'https://polibatam.id/si-pcm-batam'
+      },
+      {
+        id: 'rambuid',
+        year: '2025',
+        periodLabel: { id: '2025 · 1 Semester', en: '2025 · 1 Semester' },
+        title: 'RambuID',
+        role: { id: 'Team Leader & Backend Developer', en: 'Team Leader & Backend Developer' },
+        categories: ['leader', 'iot-ai', 'backend'],
+        team: { id: 'Ketua Tim (6 Orang)', en: 'Team Leader (6 Members)' },
+        methodology: { id: '1 Semester · IoT + AI + Flutter + WebSocket', en: '1 Academic Semester · IoT + AI + Flutter + WebSocket' },
+        badgeColor: 'from-violet-500 to-purple-600',
+        summary: {
+          id: 'Aplikasi mobile pintar berbasis IoT dan AI computer vision untuk mendeteksi serta mengidentifikasi rambu lalu lintas Indonesia secara real-time dengan notifikasi suara Text-to-Speech (TTS).',
+          en: 'AI-powered smart mobile application integrated with IoT to detect and classify Indonesian traffic signs in real time with Text-to-Speech (TTS) audio alerts.'
+        },
+        responsibilities: {
+          id: [
+            'Memimpin tim beranggotakan 6 orang dan menangani pengembangan sisi backend.',
+            'Mengintegrasikan perangkat IoT Raspberry Pi 4 dengan Ultralytics YOLOv5, OpenCV, kamera, GPS, sensor akselerator, dan Text-to-Speech (TTS).',
+            'Menghubungkan perangkat IoT dengan aplikasi monitoring mobile Flutter melalui komunikasi real-time FastAPI WebSocket.'
+          ],
+          en: [
+            'Served as Team Leader and Backend Developer in a six-member team.',
+            'Integrated Raspberry Pi 4 IoT hardware with Ultralytics YOLOv5, OpenCV, camera module, GPS/sensors, and Text-to-Speech (TTS).',
+            'Connected the IoT pipeline to a Flutter monitoring app via FastAPI WebSocket communication.'
+          ]
+        },
+        stack: ['Raspberry Pi 4', 'Ultralytics YOLOv5', 'OpenCV', 'GPS & Sensors', 'TTS', 'FastAPI WebSocket', 'Flutter'],
+        link: 'https://polibatam.id/rambuid'
+      },
+      {
+        id: 'budgetbuddy',
+        year: '2025',
+        periodLabel: { id: '2025 · 1 Semester', en: '2025 · 1 Semester' },
+        title: 'BudgetBuddy',
+        role: { id: 'Backend Developer', en: 'Backend Developer' },
+        categories: ['backend', 'fintech'],
+        team: { id: 'Anggota Tim (5 Orang)', en: 'Team Member (5 Members)' },
+        methodology: { id: 'Agile Scrum · Notion · 1 Semester', en: 'Agile Scrum · Notion · 1 Academic Semester' },
+        badgeColor: 'from-emerald-500 to-teal-600',
+        summary: {
+          id: 'Platform web interaktif untuk manajemen anggaran harian dan analisis keuangan melalui pencatatan pemasukan/pengeluaran, kategori, grafik, dan laporan visual.',
+          en: 'Interactive web platform for personal budget management and financial analysis with income/expense tracking, categories, charts, and reports.'
+        },
+        responsibilities: {
+          id: [
+            'Merancang dan membangun arsitektur backend menggunakan Laravel 12 dan MySQL.',
+            'Mengimplementasikan logika bisnis finansial yang andal dengan pemicu data real-time.',
+            'Bekerja dalam alur Agile Scrum menggunakan Notion bersama tim beranggotakan 5 orang.'
+          ],
+          en: [
+            'Developed backend architecture using Laravel 12, MySQL, Bootstrap, and JavaScript.',
+            'Implemented robust financial business logic and real-time data processing features.',
+            'Executed development over one semester using Agile Scrum and Notion.'
+          ]
+        },
+        stack: ['Laravel 12', 'MySQL', 'Bootstrap', 'JavaScript', 'Agile Scrum', 'Notion'],
+        link: 'https://polibatam.id/budgetbuddy2025'
+      },
+      {
+        id: 'moneymate',
+        year: '2025–2026',
+        periodLabel: { id: '2025–2026 · 83+ Users', en: '2025–2026 · 80+ Users' },
+        title: 'MoneyMate (MoneyMate ID)',
+        role: { id: 'DevOps Engineer & Technical Architect', en: 'DevOps Engineer & Technical Architect' },
+        categories: ['devops', 'fintech'],
+        team: { id: 'Anggota Tim (5 Orang · Lanjutan BudgetBuddy)', en: 'Team Member (5 Members · BudgetBuddy Continuation)' },
+        methodology: { id: 'Kanban · Trello · Production Commercial', en: 'Kanban · Trello · Commercial Production' },
+        badgeColor: 'from-sky-500 to-indigo-600',
+        summary: {
+          id: 'Kelanjutan komersialisasi BudgetBuddy di bawah merek MoneyMate ID yang telah mencapai 83 pengguna terdaftar dengan penambahan Livewire serta infrastruktur produksi modern.',
+          en: 'Commercial continuation of BudgetBuddy under the MoneyMate ID brand serving 80+ (83) registered users with Laravel Livewire and production DevOps practices.'
+        },
+        responsibilities: {
+          id: [
+            'Merancang arsitektur teknis sistem dan optimasi performa aplikasi produksi.',
+            'Mengimplementasikan kontainerisasi berbasis Docker serta pipeline CI/CD.',
+            'Mengelola konfigurasi DNS yang aman dan deployment server menggunakan Kanban di Trello.'
+          ],
+          en: [
+            'Designed system architecture, introduced Laravel Livewire, and optimized production performance.',
+            'Implemented Docker-based containerization and automated CI/CD pipelines.',
+            'Managed secure DNS configurations and production deployment using Kanban in Trello.'
+          ]
+        },
+        stack: ['Laravel', 'Livewire', 'MySQL', 'Bootstrap', 'JavaScript', 'Docker', 'CI/CD', 'DNS Management'],
+        link: 'https://moneymate.id'
+      }
+    ];
+
+    const CATEGORIES = [
+      { id: 'all', label: { id: 'Semua Proyek (6)', en: 'All Projects (6)' } },
+      { id: 'leader', label: { id: 'Team Leader', en: 'Team Leader' } },
+      { id: 'backend', label: { id: 'Backend & API', en: 'Backend & API' } },
+      { id: 'devops', label: { id: 'DevOps & Architect', en: 'DevOps & Architect' } },
+      { id: 'iot-ai', label: { id: 'IoT & AI', en: 'IoT & AI' } },
+      { id: 'qa', label: { id: 'QA & Testing', en: 'QA & Testing' } },
+      { id: 'uiux', label: { id: 'UI/UX', en: 'UI/UX' } }
+    ];
+
+    const I18N = {
+      id: {
+        navTimeline: 'Timeline Tree',
+        navShowcase: 'Showcase Proyek',
+        navOngoing: 'Ongoing & Personal',
+        navContact: 'Kontak',
+        heroBadge: 'TRPL · Politeknik Negeri Batam · 2023 – 2026+',
+        heroDesc: 'Dari perancangan <strong class="text-slate-900 dark:text-white">UI/UX</strong> &amp; <strong class="text-slate-900 dark:text-white">QA Engineering</strong> hingga <strong class="text-slate-900 dark:text-white">Backend / Fullstack</strong>, <strong class="text-slate-900 dark:text-white">IoT + AI Computer Vision</strong>, serta <strong class="text-slate-900 dark:text-white">DevOps &amp; Technical Architecture</strong> untuk produk yang telah digunakan secara nyata.',
+        ctaTimeline: 'Jelajahi Tree Timeline',
+        statsTitle: 'Ringkasan Portofolio',
+        statProjects: 'Proyek Akademik & Komersial',
+        statUsers: 'Pengguna Terdaftar (MoneyMate)',
+        statRoles: 'Peran & Fokus Utama',
+        statSpan: 'Rentang Perkembangan',
+        treeEyebrow: 'Evolusi Kronologis',
+        treeTitle: 'Model Tree Garis Timeline Proyek',
+        treeSubtitle: 'Setiap node terhubung pada garis pohon utama dari 2023 hingga komersialisasi MoneyMate ID. Klik kartu untuk melihat detail tanggung jawab dan tautan portofolio.',
+        treeRoot: 'ROOT · TRPL1-005 POLITEKNIK NEGERI BATAM (2023)',
+        treeLeaf: 'BRANCH · ON GOING & PERSONAL PORTOFOLIO (DALAM PENGEMBANGAN)',
+        showcaseEyebrow: 'Rincian Lengkap',
+        showcaseTitle: 'Showcase Proyek Informatif',
+        emptyMsg: 'Tidak ada proyek yang cocok dengan filter atau kata kunci tersebut.',
+        resetBtn: 'Reset Filter',
+        ongoingTitle: 'On Going',
+        ongoingDesc: 'Tahap pengembangan lanjutan pasca-MoneyMate ID dengan fokus pada keandalan sistem, arsitektur, dan alur rilis produk.',
+        personalTitle: 'Personal Portofolio (ID)',
+        personalDesc: 'Saat ini berstatus Dalam Pengembangan. Seluruh proyek akademik dan komersial telah terdokumentasi pada bagian timeline dan showcase di atas.',
+        detailBtn: 'Lihat Detail',
+        visitSite: 'Kunjungi Portofolio ↗',
+        noLink: 'Dokumentasi Internal / Akademik',
+        responsibilitiesLabel: 'Tanggung Jawab & Kontribusi Utama',
+        techStackLabel: 'Teknologi & Metodologi',
+        searchPlaceholder: 'Cari stack, peran, atau proyek...'
+      },
+      en: {
+        navTimeline: 'Timeline Tree',
+        navShowcase: 'Project Showcase',
+        navOngoing: 'Ongoing & Personal',
+        navContact: 'Contact',
+        heroBadge: 'TRPL · Politeknik Negeri Batam · 2023 – 2026+',
+        heroDesc: 'From <strong class="text-slate-900 dark:text-white">UI/UX</strong> &amp; <strong class="text-slate-900 dark:text-white">QA Engineering</strong> to <strong class="text-slate-900 dark:text-white">Backend / Fullstack</strong>, <strong class="text-slate-900 dark:text-white">IoT + AI Computer Vision</strong>, and <strong class="text-slate-900 dark:text-white">DevOps &amp; Technical Architecture</strong> for real-world products.',
+        ctaTimeline: 'Explore Timeline Tree',
+        statsTitle: 'Portfolio Snapshot',
+        statProjects: 'Academic & Commercial Projects',
+        statUsers: 'Registered Users (MoneyMate)',
+        statRoles: 'Cross-Functional Roles',
+        statSpan: 'Progression Span',
+        treeEyebrow: 'Chronological Evolution',
+        treeTitle: 'Project Timeline Tree Model',
+        treeSubtitle: 'Every node branches cleanly along the central timeline spine from 2023 to MoneyMate ID. Click any card to inspect responsibilities, tech stack, and portfolio links.',
+        treeRoot: 'ROOT · TRPL1-005 POLITEKNIK NEGERI BATAM (2023)',
+        treeLeaf: 'BRANCH · ON GOING & PERSONAL PORTFOLIO (IN DEVELOPMENT)',
+        showcaseEyebrow: 'Detailed Breakdown',
+        showcaseTitle: 'Informative Project Showcase',
+        emptyMsg: 'No projects match the selected filter or search query.',
+        resetBtn: 'Reset Filters',
+        ongoingTitle: 'On Going',
+        ongoingDesc: 'Active follow-up work beyond MoneyMate ID, focusing on architecture maturity, release reliability, and product continuity.',
+        personalTitle: 'Personal Portfolio (ID)',
+        personalDesc: 'Currently in development (Dalam Pengembangan). All academic and commercial project records are available across the timeline and showcase.',
+        detailBtn: 'View Details',
+        visitSite: 'Open Portfolio ↗',
+        noLink: 'Academic / Team Record',
+        responsibilitiesLabel: 'Key Responsibilities & Contributions',
+        techStackLabel: 'Technology & Methodology',
+        searchPlaceholder: 'Search stack, role, or project...'
+      }
+    };
+
+    let currentLang = 'id';
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    // Theme setup
+    const themeToggle = document.getElementById('theme-toggle');
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Language switcher
+    const langToggle = document.getElementById('lang-toggle');
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'id' ? 'en' : 'id';
+      document.documentElement.lang = currentLang;
+      applyTranslations();
+      renderAll();
+    });
+
+    function applyTranslations() {
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.getElementById('search-input').placeholder = dict.searchPlaceholder;
+    }
+
+    function getFilteredProjects() {
+      return PROJECTS.filter(p => {
+        const matchCat = activeCategory === 'all' || p.categories.includes(activeCategory);
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return matchCat;
+        const haystack = [
+          p.title,
+          p.year,
+          p.role.id,
+          p.role.en,
+          p.summary.id,
+          p.summary.en,
+          ...p.stack
+        ].join(' ').toLowerCase();
+        return matchCat && haystack.includes(q);
+      });
+    }
+
+    function renderFilterPills() {
+      const container = document.getElementById('filter-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        return `
+          <button
+            type="button"
+            data-category="${cat.id}"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              isActive
+                ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25'
+                : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-brand-500'
+            }"
+          >
+            ${cat.label[currentLang]}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category');
+          renderAll();
+        });
+      });
+    }
+
+    function renderTimeline(items) {
+      const tree = document.getElementById('timeline-tree');
+      if (!items.length) {
+        tree.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">${I18N[currentLang].emptyMsg}</p>`;
+        return;
+      }
+
+      tree.innerHTML = items.map((proj, idx) => {
+        const isLeftOnDesktop = idx % 2 === 0;
+        return `
+          <div class="reveal-node relative flex items-start md:items-center ${isLeftOnDesktop ? 'md:justify-start' : 'md:justify-end'}">
+            <!-- Horizontal Tree Branch Connector (Mobile & Desktop) -->
+            <span class="hidden md:block absolute top-1/2 left-1/2 h-[2px] bg-gradient-to-r from-brand-500 to-accent-500 ${
+              isLeftOnDesktop ? '-translate-x-full w-[calc(50%-2rem)]' : 'w-[calc(50%-2rem)]'
+            }"></span>
+
+            <!-- Mobile Horizontal Branch -->
+            <span class="md:hidden absolute top-7 left-[25px] w-7 h-[2px] bg-brand-500"></span>
+
+            <!-- Node Dot on Central Spine -->
+            <button
+              type="button"
+              onclick="openModal('${proj.id}')"
+              title="${proj.title}"
+              class="z-10 shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br ${proj.badgeColor} text-white font-mono text-xs font-bold shadow-lg flex items-center justify-center ring-4 ring-slate-50 dark:ring-slate-950 hover:scale-110 transition-transform cursor-pointer md:absolute md:left-1/2 md:-translate-x-1/2"
+            >
+              #${idx + 1}
+            </button>
+
+            <!-- Card -->
+            <div class="ml-4 md:ml-0 w-full md:w-[calc(50%-3rem)] ${isLeftOnDesktop ? 'md:pr-2' : 'md:pl-2'}">
+              <article
+                onclick="openModal('${proj.id}')"
+                class="showcase-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm hover:shadow-xl hover:border-brand-500/50 cursor-pointer"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400">
+                    ${proj.periodLabel[currentLang]}
+                  </span>
+                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    ${proj.team[currentLang]}
+                  </span>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">${proj.title}</h3>
+                <p class="text-xs font-semibold text-accent-500 dark:text-accent-400 mt-0.5 mb-3">${proj.role[currentLang]}</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${proj.summary[currentLang]}</p>
+
+                <div class="flex flex-wrap gap-1.5">
+                  ${proj.stack.slice(0, 4).map(tech => `
+                    <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${tech}</span>
+                  `).join('')}
+                  ${proj.stack.length > 4 ? `<span class="px-2 py-1 rounded-md text-[11px] font-mono text-slate-400">+${proj.stack.length - 4}</span>` : ''}
+                </div>
+              </article>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      observeRevealNodes();
+    }
+
+    function renderShowcase(items) {
+      const grid = document.getElementById('showcase-grid');
+      const empty = document.getElementById('empty-state');
+      const count = document.getElementById('result-count');
+
+      count.textContent = currentLang === 'id'
+        ? `Menampilkan ${items.length} dari ${PROJECTS.length} proyek`
+        : `Showing ${items.length} of ${PROJECTS.length} projects`;
+
+      if (!items.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map(proj => `
+        <article class="showcase-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:border-brand-500/50">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="w-10 h-10 rounded-xl bg-gradient-to-br ${proj.badgeColor} text-white font-mono text-xs font-bold flex items-center justify-center shadow">
+                ${proj.year.slice(0, 4)}
+              </span>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">${proj.methodology[currentLang]}</span>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">${proj.title}</h3>
+            <p class="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-1 mb-3">${proj.role[currentLang]} · ${proj.team[currentLang]}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${proj.summary[currentLang]}</p>
+
+            <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 mb-5">
+              ${proj.responsibilities[currentLang].map(item => `
+                <li class="flex items-start gap-2">
+                  <span class="text-brand-500 font-bold mt-0.5">•</span>
+                  <span>${item}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap gap-1.5">
+              ${proj.stack.map(tech => `
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${tech}</span>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onclick="openModal('${proj.id}')"
+                class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
+              >
+                ${I18N[currentLang].detailBtn} →
+              </button>
+
+              ${proj.link
+                ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity">${I18N[currentLang].visitSite}</a>`
+                : `<span class="text-[11px] font-mono text-slate-400">${I18N[currentLang].noLink}</span>`
+              }
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Modal logic
+    const modal = document.getElementById('project-modal');
+    function openModal(id) {
+      const proj = PROJECTS.find(p => p.id === id);
+      if (!proj) return;
+
+      document.getElementById('modal-period').textContent = `${proj.periodLabel[currentLang]} · ${proj.team[currentLang]}`;
+      document.getElementById('modal-title').textContent = `${proj.title} — ${proj.role[currentLang]}`;
+
+      document.getElementById('modal-body').innerHTML = `
+        <p class="text-slate-700 dark:text-slate-200">${proj.summary[currentLang]}</p>
+
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">
+            ${I18N[currentLang].responsibilitiesLabel}
+          </h4>
+          <ul class="space-y-2">
+            ${proj.responsibilities[currentLang].map(r => `
+              <li class="flex items-start gap-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-500 mt-2 shrink-0"></span>
+                <span>${r}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">
+            ${I18N[currentLang].techStackLabel}
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            ${proj.stack.map(s => `
+              <span class="px-3 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${s}</span>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-footer').innerHTML = `
+        <span class="text-xs font-mono text-slate-500">${proj.methodology[currentLang]}</span>
+        ${proj.link
+          ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors">${I18N[currentLang].visitSite}</a>`
+          : `<span class="text-xs font-mono text-slate-400">${I18N[currentLang].noLink}</span>`
+        }
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Search & Reset
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('reset-filter-btn').addEventListener('click', () => {
+      activeCategory = 'all';
+      searchQuery = '';
+      document.getElementById('search-input').value = '';
+      renderAll();
+    });
+
+    // Intersection observer for smooth reveal
+    let observer;
+    function observeRevealNodes() {
+      if (observer) observer.disconnect();
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal-node').forEach(el => observer.observe(el));
+    }
+
+    // Scroll progress bar
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      document.getElementById('scroll-progress').style.width = `${pct}%`;
+    });
+
+    function renderAll() {
+      renderFilterPills();
+      const filtered = getFilteredProjects();
+      renderTimeline(filtered);
+      renderShowcase(filtered);
+    }
+
+    applyTranslations();
+    renderAll();
+  </script>
+</body>
+</html>
